@@ -1,0 +1,66 @@
+{
+  "version": "1.0",
+  "metadata": {
+    "name": "Poly Morph Atlas",
+    "author": "VFX-Pro",
+    "environment": {
+      "backgroundColor": "#03050b",
+      "fogColor": "#070a12",
+      "fogDensity": 0.035,
+      "exposure": 1.2
+    }
+  },
+  "graph": {
+    "nodes": [
+      {
+        "id": "geo_01",
+        "type": "geometry",
+        "data": {
+          "shape": "TorusKnot",
+          "color": "#4fffd9",
+          "audio_map": {
+            "scale": "bass",
+            "rotation": "mids"
+          },
+          "morph_loop": {
+            "duration": 18,
+            "shapes": [
+              "TorusKnot",
+              "Icosahedron",
+              "Dodecahedron",
+              "PentagonPrism",
+              "HexagonPrism",
+              "GoldenSpiral",
+              "Pentagram"
+            ]
+          }
+        }
+      },
+      {
+        "id": "fx_bloom",
+        "type": "post_process",
+        "data": {
+          "type": "UnrealBloom",
+          "strength": 1.9,
+          "radius": 0.45,
+          "threshold": 0.8
+        }
+      },
+      {
+        "id": "fx_feedback",
+        "type": "post_process",
+        "data": {
+          "type": "TextureFeedback",
+          "decay": 0.94,
+          "zoom": 1.006
+        }
+      }
+    ],
+    "connections": [
+      { "from": "geo_01", "to": "fx_bloom" },
+      { "from": "fx_bloom", "to": "fx_feedback" },
+      { "from": "fx_feedback", "to": "output" }
+    ]
+  }
+}
+

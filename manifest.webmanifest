@@ -1,0 +1,17 @@
+{
+  "name": "VJ Studio Pro",
+  "short_name": "VJ Studio",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#a855f7",
+  "icons": [
+    {
+      "src": "/vj-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
+

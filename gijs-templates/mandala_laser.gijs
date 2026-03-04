@@ -1,0 +1,64 @@
+{
+  "version": "1.0",
+  "metadata": {
+    "name": "Mandala Laser Bloom",
+    "author": "VFX-Pro",
+    "environment": {
+      "backgroundColor": "#06060c",
+      "fogColor": "#080910",
+      "fogDensity": 0.04,
+      "exposure": 1.18
+    }
+  },
+  "graph": {
+    "nodes": [
+      {
+        "id": "geo_01",
+        "type": "geometry",
+        "data": {
+          "shape": "Mandala",
+          "color": "#5bfff4",
+          "layers": 8,
+          "audio_map": {
+            "scale": "bass",
+            "rotation": "mids"
+          }
+        }
+      },
+      {
+        "id": "fx_rgb",
+        "type": "post_process",
+        "data": {
+          "type": "RGB_SHIFT",
+          "amount": 0.0015
+        }
+      },
+      {
+        "id": "fx_bloom",
+        "type": "post_process",
+        "data": {
+          "type": "UnrealBloom",
+          "strength": 1.9,
+          "radius": 0.45,
+          "threshold": 0.8
+        }
+      },
+      {
+        "id": "fx_feedback",
+        "type": "post_process",
+        "data": {
+          "type": "TextureFeedback",
+          "decay": 0.94,
+          "zoom": 1.006
+        }
+      }
+    ],
+    "connections": [
+      { "from": "geo_01", "to": "fx_rgb" },
+      { "from": "fx_rgb", "to": "fx_bloom" },
+      { "from": "fx_bloom", "to": "fx_feedback" },
+      { "from": "fx_feedback", "to": "output" }
+    ]
+  }
+}
+

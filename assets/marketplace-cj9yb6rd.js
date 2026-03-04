@@ -1,0 +1,1 @@
+import{z as t}from"./index-DELsf6px.js";const e=t.create({baseURL:"http://localhost:5174",headers:{"Content-Type":"application/json"},timeout:3e4}),a=t=>e.get("/marketplace/assets",{params:t}).then(t=>t.data),s=t=>e.post("/payments/intent",{amount:t}).then(t=>t.data.client_secret),n=()=>e.get("/payments/invoices").then(t=>t.data);export{a as b,s as c,n as g};

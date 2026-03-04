@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vj-icon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="VJ Studio Pro - Professional VJ visual asset creation powered by Galaxy AI" />
+    <meta name="theme-color" content="#a855f7" />
+    <meta name="color-scheme" content="dark" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="VJ Studio Pro" />
+    <meta property="og:description" content="Create stunning VJ visuals with AI for Resolume, TouchDesigner, MadMapper and more" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700&display=swap" />
+    <title>VJ Studio Pro</title>
+    <style>
+      html { background-color: #020617; }
+      body { margin: 0; font-family: 'Inter', system-ui, sans-serif; }
+      #app-loader {
+        position: fixed; inset: 0; z-index: 9999;
+        display: flex; align-items: center; justify-content: center;
+        background: linear-gradient(135deg, #020617 0%, #1e1b4b 50%, #020617 100%);
+      }
+      #app-loader .spinner {
+        width: 48px; height: 48px;
+        border: 3px solid rgba(168, 85, 247, 0.2);
+        border-top-color: #a855f7;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+      #boot-error {
+        max-width: 760px;
+        margin: 8vh auto 0;
+        border: 1px solid rgba(248, 113, 113, 0.55);
+        border-radius: 14px;
+        background: rgba(18, 7, 10, 0.96);
+        color: #fef2f2;
+        padding: 20px;
+        box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      }
+      #boot-error h1 {
+        margin: 0 0 10px;
+        font-size: 1.35rem;
+      }
+      #boot-error p {
+        margin: 0 0 12px;
+        color: rgba(254, 242, 242, 0.9);
+        line-height: 1.45;
+      }
+      #boot-error pre {
+        margin: 0 0 14px;
+        padding: 12px;
+        border-radius: 8px;
+        background: rgba(0, 0, 0, 0.35);
+        border: 1px solid rgba(248, 113, 113, 0.25);
+        color: rgba(254, 242, 242, 0.95);
+        overflow: auto;
+        font-size: 12px;
+      }
+      #boot-error .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      #boot-error button {
+        border: 1px solid rgba(56, 189, 248, 0.55);
+        background: rgba(56, 189, 248, 0.14);
+        color: #cffafe;
+        border-radius: 8px;
+        padding: 9px 12px;
+        cursor: pointer;
+      }
+      #boot-error button:hover {
+        background: rgba(56, 189, 248, 0.2);
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+  <script type="module" crossorigin src="/assets/index-DELsf6px.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-xXkuO0FT.css">
+</head>
+<body>
+    <div id="app-loader"><div class="spinner"></div></div>
+    <div id="root"></div>
+    <script>
+      (() => {
+        const root = document.getElementById('root')
+        const loader = document.getElementById('app-loader')
+        if (!root || !loader) return
+
+        const isLocalDevHost = /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)
+        if (isLocalDevHost && 'serviceWorker' in navigator) {
+          navigator.serviceWorker.getRegistrations()
+            .then((registrations) => Promise.all(registrations.map((reg) => reg.unregister())))
+            .catch(() => {})
+        }
+
+        let observer = null
+        let timeoutId = null
+        let mounted = false
+
+        const removeLoader = () => {
+          if (timeoutId) {
+            clearTimeout(timeoutId)
+            timeoutId = null
+          }
+          if (observer) {
+            observer.disconnect()
+            observer = null
+          }
+          if (loader.isConnected) loader.remove()
+        }
+
+        const isMounted = () => root.childElementCount > 0
+        const safeMessage = (value) => {
+          const msg = String(value || 'Unknown startup error')
+          return msg.length > 600 ? `${msg.slice(0, 600)}...` : msg
+        }
+
+        const hardReset = async () => {
+          try { localStorage.clear() } catch {}
+          try { sessionStorage.clear() } catch {}
+          try {
+            if ('caches' in window) {
+              const cacheNames = await caches.keys()
+              await Promise.all(cacheNames.map((name) => caches.delete(name)))
+            }
+          } catch {}
+          try {
+            if ('serviceWorker' in navigator) {
+              const regs = await navigator.serviceWorker.getRegistrations()
+              await Promise.all(regs.map((reg) => reg.unregister()))
+            }
+          } catch {}
+          window.location.reload()
+        }
+
+        const showBootError = (reason) => {
+          if (mounted || isMounted()) return
+          removeLoader()
+          if (document.getElementById('boot-error')) return
+
+          const panel = document.createElement('section')
+          panel.id = 'boot-error'
+          panel.innerHTML = `
+            <h1>VJ Studio Pro failed to initialize</h1>
+            <p>The page loaded, but the app runtime did not boot correctly. Use hard reset to clear stale cache/state and reload.</p>
+            <pre>${safeMessage(reason)}</pre>
+            <div class="row">
+              <button type="button" data-action="reload">Reload</button>
+              <button type="button" data-action="reset">Hard Reset (Storage + Service Worker)</button>
+            </div>
+          `
+
+          panel.querySelector('[data-action="reload"]').addEventListener('click', () => window.location.reload())
+          panel.querySelector('[data-action="reset"]').addEventListener('click', () => {
+            panel.querySelector('[data-action="reset"]').disabled = true
+            hardReset()
+          })
+
+          document.body.appendChild(panel)
+        }
+
+        if (isMounted()) {
+          mounted = true
+          removeLoader()
+          return
+        }
+
+        observer = new MutationObserver(() => {
+          if (isMounted()) {
+            mounted = true
+            removeLoader()
+          }
+        })
+        observer.observe(root, { childList: true })
+
+        timeoutId = window.setTimeout(() => {
+          if (!isMounted()) showBootError('Startup timeout after 12s.')
+        }, 12000)
+        window.addEventListener('load', () => {
+          if (isMounted()) {
+            mounted = true
+            removeLoader()
+          }
+        }, { once: true })
+        window.addEventListener('vfx:app-mounted', () => {
+          mounted = true
+          removeLoader()
+        }, { once: true })
+        window.addEventListener('error', (event) => {
+          showBootError(event?.error?.message || event?.message || 'Unhandled window error')
+        }, { once: true })
+        window.addEventListener('unhandledrejection', (event) => {
+          showBootError(event?.reason?.message || event?.reason || 'Unhandled promise rejection')
+        }, { once: true })
+      })()
+    </script>
+</body>
+</html>

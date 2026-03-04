@@ -1,0 +1,58 @@
+{
+  "version": "1.0",
+  "metadata": {
+    "name": "Golden Spiral Arc",
+    "author": "VFX-Pro",
+    "environment": {
+      "backgroundColor": "#050811",
+      "fogColor": "#080c18",
+      "fogDensity": 0.03,
+      "exposure": 1.25
+    }
+  },
+  "graph": {
+    "nodes": [
+      {
+        "id": "geo_01",
+        "type": "geometry",
+        "data": {
+          "shape": "GoldenSpiral",
+          "color": "#ffe17f",
+          "turns": 8,
+          "height": 3.2,
+          "scale": 0.09,
+          "tube": 0.03,
+          "audio_map": {
+            "scale": "bass",
+            "rotation": "highs"
+          }
+        }
+      },
+      {
+        "id": "fx_bloom",
+        "type": "post_process",
+        "data": {
+          "type": "UnrealBloom",
+          "strength": 1.9,
+          "radius": 0.45,
+          "threshold": 0.8
+        }
+      },
+      {
+        "id": "fx_feedback",
+        "type": "post_process",
+        "data": {
+          "type": "TextureFeedback",
+          "decay": 0.94,
+          "zoom": 1.006
+        }
+      }
+    ],
+    "connections": [
+      { "from": "geo_01", "to": "fx_bloom" },
+      { "from": "fx_bloom", "to": "fx_feedback" },
+      { "from": "fx_feedback", "to": "output" }
+    ]
+  }
+}
+

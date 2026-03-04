@@ -1,0 +1,67 @@
+{
+  "version": "1.0",
+  "metadata": {
+    "name": "Sacred Tree of Life",
+    "author": "VFX-Pro",
+    "environment": {
+      "backgroundColor": "#04070d",
+      "fogColor": "#030507",
+      "fogDensity": 0.04,
+      "exposure": 1.2
+    }
+  },
+  "graph": {
+    "nodes": [
+      {
+        "id": "geo_01",
+        "type": "geometry",
+        "data": {
+          "shape": "TreeOfLife",
+          "color": "#4efce0",
+          "audio_map": {
+            "scale": "bass",
+            "rotation": "mids"
+          }
+        }
+      },
+      {
+        "id": "laser_shader",
+        "type": "material",
+        "data": {
+          "type": "custom_glsl",
+          "target": "geo_01",
+          "uniforms": {
+            "uLaserColor": [0.1, 1.0, 0.82],
+            "uJitter": 0.04
+          }
+        }
+      },
+      {
+        "id": "fx_bloom",
+        "type": "post_process",
+        "data": {
+          "type": "UnrealBloom",
+          "strength": 1.9,
+          "radius": 0.45,
+          "threshold": 0.8
+        }
+      },
+      {
+        "id": "fx_feedback",
+        "type": "post_process",
+        "data": {
+          "type": "TextureFeedback",
+          "decay": 0.94,
+          "zoom": 1.006
+        }
+      }
+    ],
+    "connections": [
+      { "from": "laser_shader", "to": "geo_01" },
+      { "from": "geo_01", "to": "fx_bloom" },
+      { "from": "fx_bloom", "to": "fx_feedback" },
+      { "from": "fx_feedback", "to": "output" }
+    ]
+  }
+}
+
